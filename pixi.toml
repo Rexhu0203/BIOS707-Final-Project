@@ -2,10 +2,12 @@
 authors = ["Rexhu0203 <ruiyanghu@gmail.com>"]
 channels = ["conda-forge"]
 name = "BIOS707-Final-Project"
-platforms = ["win-64"]
+platforms = ["win-64", "linux-64", "osx-arm64"]
 version = "0.1.0"
 
 [tasks]
+results-review = "python src/build_results_review.py"
+final-report-html = "python src/export_final_report.py"
 
 [dependencies]
 python = "3.12.*"

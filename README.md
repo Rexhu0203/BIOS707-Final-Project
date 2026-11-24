@@ -12,21 +12,9 @@ The recorded length of stay measures time from ICU admission to the end of hospi
 
 ## Current status
 
-Data exploration and initial outcome definitions have been completed in [notebooks/01_data_exploration.ipynb](notebooks/01_data_exploration.ipynb). Saved notebook outputs documented the following:
+Preparation and modeling are complete in `notebooks/02_data_preparation.ipynb` and `notebooks/03_modeling_and_evaluation.ipynb`. The timing review excludes RecordID 138477 (recorded LOS = 1 day), in addition to 60 missing-LOS records. Current prepared cohorts contain 3,385 survivors (1,025 events) and 3,939 eligible stays (1,579 composite events), with 41 predictors. Proposal counts precede this timing exclusion.
 
-| Inspection result | Count |
-| --- | ---: |
-| Patient files and unique outcome records | 4,000 each |
-| Duplicate or unmatched identifiers | 0 |
-| Records excluded for missing length of stay | 60 |
-| Eligible ICU stays | 3,940 |
-| Eligible hospital survivors | 3,386 |
-| Prolonged stays among eligible survivors | 1,025 (30.3%) |
-| Death or prolonged stay among all eligible stays | 1,579 (40.1%) |
-
-Some plotting and missingness cells have no saved outputs and require execution to display their results. Local reinspection using the notebook's rules identified substantial predictor missingness and one survivor with a recorded one-day stay, inconsistent with the documented minimum ICU duration. This timing discrepancy will require review before modeling; the counts above retain the notebook's eligibility definition.
-
-Feature aggregation, imputation, model training, and performance evaluation have not been completed. Planned models are a simple baseline logistic regression, ridge logistic regression, and random forest. Validation will use an outcome-stratified training/test split with cross-validation restricted to training data. Learned preprocessing, including median imputation, will be fitted within training folds. Planned evaluation will include AUROC, Brier score, calibration, and appropriate comparisons of predictor importance across outcome definitions.
+The fixed stratified test sets contain 677 primary stays (205 events) and 788 sensitivity stays (316 events). Baseline logistic, ridge logistic, and random forest results are in `reports/modeling/`; figures are in `figures/modeling/`. Section 8 of Notebook 03 adds bootstrap uncertainty using the existing held-out probabilities without retraining.
 
 ## Data source and license
 
@@ -54,8 +42,8 @@ Pollard T, et al. PhysioNet as a global platform for biomedical research. *Natur
 | `notebooks/01_data_exploration.ipynb` | Data loading, identifier checks, outcome summaries, and exploratory plotting code |
 | `src/download_data.py` | Standalone download and extraction script |
 | `data/raw/` | Local source archives, outcomes, and extracted patient files |
-| `figures/` | Reserved for exported figures; currently contains a placeholder |
-| `reports/` | Reserved for project reports; currently contains a placeholder |
+| `figures/` | Exported exploration and modeling figures |
+| `reports/` | Saved analysis tables, including `modeling/` test and bootstrap results |
 | `pixi.toml` | Environment definition and dependencies |
 | `pixi.lock` | Locked dependency resolution |
 | `.gitignore` | Exclusions for raw data, environments, and temporary files |
@@ -64,41 +52,37 @@ Data exploration and subsequent modeling will remain in notebooks. The download 
 
 ## Pixi environment setup
 
-The existing Pixi manifest targets **Windows (`win-64`)** and Python 3.12. Dependencies include pandas, NumPy, SciPy, scikit-learn, Matplotlib, seaborn, JupyterLab, and ipykernel. Reproduction on another operating system would require an appropriate environment configuration.
+The manifest and lockfile support **Windows x86-64 (`win-64`), Linux x86-64 (`linux-64`), and Apple Silicon macOS (`osx-arm64`)**, using Python 3.12 and the existing dependency constraints. Intel macOS is not configured. From the project root, with Pixi installed, run these commands in PowerShell or a Unix shell:
 
-From a PowerShell terminal in the project root, restore the locked environment:
-
-```powershell
+```sh
 pixi install --locked
+pixi run --locked python src/download_data.py
+pixi run --locked jupyter lab
 ```
 
-The command requires Pixi to be installed and available on the system path. Dependency installation may require internet access. Dependency changes should be accompanied by updates to both `pixi.toml` and `pixi.lock`.
+Installation requires network access unless packages are cached. The downloader reuses existing local source downloads. Run notebooks 01, 02, and 03 in order for a full reproduction; this includes model training. Select the Pixi environment kernel. In VS Code the interpreter is `.pixi/envs/default/python.exe` on Windows and `.pixi/envs/default/bin/python` on Linux/macOS. Notebook root discovery works from the project root or `notebooks/`.
 
-## Reproducibility instructions
+To reproduce **only the bootstrap**, open Notebook 03 and run the single code cell in **section 8** directly, skipping earlier training cells. Existing `data/processed/{primary,sensitivity}_analysis.csv` and `reports/modeling/{test_predictions,test_metrics,split_manifest}.csv` are required. The cell checks cohort size, exclusion of 138477, test membership/outcomes, and agreement with original metrics (absolute tolerance 1e-12). It does not change existing predictions, metrics, or figures.
 
-After restoring the environment, run the standalone downloader and launch JupyterLab from the project root:
+Outputs are `reports/modeling/bootstrap_test_metrics.csv` and `reports/modeling/bootstrap_model_differences.csv`, also displayed as readable tables in the notebook. For each endpoint, 2,000 outcome-stratified resamples use seed 707 (restarted separately) and preserve positive/negative counts. All models share sample indices within each replicate; paired differences use those same replicates. The 95% CIs are percentile intervals. AUROC differences are A minus B; Brier improvements are B minus A, so positive values favor A.
 
-```powershell
-pixi run python src/download_data.py
-pixi run jupyter lab
-```
+These intervals quantify test-set sampling uncertainty conditional on the fitted models, fixed split, and outcome counts. They exclude variability from model development and external validation. Comparisons are descriptive without multiplicity adjustment; intervals alone do not establish definitive superiority.
 
-The downloader uses the Python standard library and retrieves only the two source files listed above. Existing downloads are reused. Archive destinations are checked before extraction into `data/raw/set-a/`; the current archive contains 4,000 patient files. Internet access is required when either source download is absent. The notebook also retains its original download logic.
+### Verification and platform limits
 
-Open `notebooks/01_data_exploration.ipynb`, select the project environment as the kernel, and execute all cells in order. The notebook locates the project root from either the project directory or `notebooks/`. Tables and plots are displayed within the notebook; the current code does not export figures automatically.
+Dependency resolution succeeded for all three platforms using `pixi lock`. Existing Windows package URLs, versions, builds, and hashes were preserved; Pixi only added a missing license metadata field to one shared package record. No manifest dependency constraints were changed. `pixi install --locked` succeeded on Windows, and the bootstrap cell executed successfully using the existing Windows Pixi interpreter. Original input files, saved results, and figures were checked for unchanged content.
 
-In VS Code, the Python and Jupyter extensions provide notebook execution. Select **Select Kernel > Python Environments** and choose `.pixi/envs/default/python.exe`, using **Enter interpreter path** if necessary, then select **Run All**.
+Linux/macOS environments were **resolved only**: neither installation nor execution was tested on those systems. The complete analysis was not rerun during this update because doing so would retrain the models. Windows verification covers environment installation, numerical-library imports, and the requested bootstrap execution, not a new full-analysis run.
 
-### Verified local fallback
+The Windows DLL setup in Notebook 03 runs only under `os.name == "nt"`, derives paths from `sys.prefix`, and retains DLL handles for the kernel lifetime. Linux/macOS skip it. No machine-specific absolute paths are needed.
 
-Pixi is installed in the inspected environment, but environment installation and `pixi run` currently fail because Pixi cannot determine the home directory. The command syntax was checked; successful Pixi execution has not been verified in this session. The existing environment interpreter and JupyterLab entry point were verified directly (Python 3.12.16 and JupyterLab 4.6.5). If the same Pixi error occurs and the environment already exists, the following PowerShell commands use it directly:
+Sandboxed Pixi commands in this editing session failed with a home-directory discovery error; the same commands succeeded outside the sandbox. If that issue occurs and the environment already exists, launch Jupyter directly on Windows:
 
 ```powershell
-.\.pixi\envs\default\python.exe src/download_data.py
 .\.pixi\envs\default\python.exe -m jupyterlab
 ```
 
-The downloader was previously executed successfully against existing local downloads and extracted 4,000 patient files. Fresh network downloading and a complete notebook rerun were not verified during this documentation update.
+On Linux/macOS the corresponding interpreter path is `.pixi/envs/default/bin/python`; this fallback has not been tested there. After dependency changes, update both manifest and lockfile with `pixi lock`; use `pixi install --locked` for reproduction without changing the lock.
 
 ## Academic attribution and AI assistance
 
