@@ -16,6 +16,18 @@ Preparation and modeling are complete in `notebooks/02_data_preparation.ipynb` a
 
 The fixed stratified test sets contain 677 primary stays (205 events) and 788 sensitivity stays (316 events). Baseline logistic, ridge logistic, and random forest results are in `reports/modeling/`; figures are in `figures/modeling/`. Section 8 of Notebook 03 adds bootstrap uncertainty using the existing held-out probabilities without retraining.
 
+## Final report
+
+The [final report notebook](final_report.ipynb) is the editable source. The [HTML report](output/final_report.html) is an offline export; download it and open it in a browser to read the formatted report.
+
+After editing the notebook, regenerate the HTML before committing or uploading:
+
+```sh
+pixi run --locked final-report-html
+```
+
+This command exports the notebook's saved outputs without rerunning the analysis. Commit and push both `final_report.ipynb` and `output/final_report.html` so readers see the same report in either format.
+
 ## Data source and license
 
 The project uses only **Set A** of the [PhysioNet/Computing in Cardiology Challenge 2012, version 1.0.0](https://physionet.org/content/challenge-2012/1.0.0/). The source describes adult ICU stays lasting at least 48 hours, admission descriptors, first-48-hour clinical measurements, and separate hospital outcomes.

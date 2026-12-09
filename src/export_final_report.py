@@ -76,7 +76,7 @@ def main():
     fragment, _ = exporter.from_notebook_node(nb)
     document = ('<!doctype html><html lang="en"><head><meta charset="utf-8">'
                 '<meta name="viewport" content="width=device-width, initial-scale=1">'
-                '<title>BIOSTAT 707 Final Project — First Draft</title><style>' + CSS +
+                '<title>BIOSTAT 707 Final Project — Final Report</title><style>' + CSS +
                 '</style></head><body><main>' + fragment + '</main></body></html>')
     assets = _Assets()
     assets.feed(document)
