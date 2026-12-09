@@ -21,14 +21,10 @@ figure{margin:28px 0}figure img{display:block;width:100%;height:auto}figcaption{
 <div class="cell border-box-sizing text_cell rendered" id="cell-id=report-002"><div class="inner_cell">
 <div class="text_cell_render border-box-sizing rendered_html">
 <p><a id="introduction"></a></p>
-<h2 id="1.-Introduction">1. Introduction<a class="anchor-link" href="#1.-Introduction">¶</a></h2><p>Prolonged hospitalization after intensive care can complicate planning for beds and other hospital resources.
-Information available early in an ICU stay may help identify patients who are likely to remain in the hospital for a long time.
-However, death complicates the definition of a long stay. A patient who dies early may have a short recorded stay without having a favorable outcome.</p>
-<p>This project asked whether measurements from the first 48 hours after ICU admission could predict a hospital stay longer than 14 days among hospital survivors.
-The 48-hour window matches the available clinical records and defines a common prediction point. It does not represent a prediction made at admission.
-The primary outcome was hospital length of stay (LOS) greater than 14 days among eventual hospital survivors.
-A sensitivity analysis used in-hospital death or LOS greater than 14 days among all eligible stays.
-The objective was to compare a simple logistic regression baseline, ridge logistic regression, and random forest using discrimination, probability error, calibration, and predictor importance.</p>
+<h2 id="1.-Introduction">1. Introduction<a class="anchor-link" href="#1.-Introduction">¶</a></h2><p>Prolonged hospitalization following intensive care may create challenges for hospital bed management and resource allocation. Clinical information collected during the early stage of an ICU stay may help identify patients at higher risk of extended hospitalization. However, in-hospital death makes the definition of prolonged hospitalization more complicated, as patients who die early may have a short recorded length of stay despite an unfavorable clinical outcome.</p>
+<p>This project aimed to evaluate whether clinical measurements collected within the first 48 hours after ICU admission could predict a hospital stay longer than 14 days among hospital survivors. The 48-hour window was selected based on the available clinical records and provided a consistent prediction point across patients. Therefore, the prediction was made at 48 hours rather than at ICU admission.</p>
+<p>The primary outcome was a hospital length of stay (LOS) greater than 14 days among patients who survived hospitalization. A sensitivity analysis was conducted using a composite outcome of in-hospital death or LOS greater than 14 days across all eligible ICU stays.</p>
+<p>The main objective was to compare the predictive performance of three models: baseline logistic regression, ridge logistic regression, and random forest. Model evaluation focused on discrimination, probability prediction error, calibration, and predictor importance.</p>
 </div>
 </div>
 </div>
@@ -106,12 +102,7 @@ Importance rankings and coefficients were interpreted as predictive associations
 <div class="cell border-box-sizing text_cell rendered" id="cell-id=report-004"><div class="inner_cell">
 <div class="text_cell_render border-box-sizing rendered_html">
 <p><a id="results"></a></p>
-<h2 id="3.-Results">3. Results<a class="anchor-link" href="#3.-Results">¶</a></h2><h3 id="3.1-Data-Characteristics-and-Missingness">3.1 Data Characteristics and Missingness<a class="anchor-link" href="#3.1-Data-Characteristics-and-Missingness">¶</a></h3><p>The source contained 4,000 patient files and 4,000 unique outcome records.
-The saved quality checks found no duplicate outcome identifiers, unmatched records, malformed timestamps, or observations outside the 48-hour window.
-After the 60 missing-LOS exclusions and the additional timing exclusion, 3,939 stays remained, including 554 in-hospital deaths.
-Among the 3,385 survivors, 1,025 (30.3%) had LOS greater than 14 days.
-The composite outcome occurred in 1,579 of 3,939 stays (40.1%): 1,025 survivor prolonged stays plus 554 deaths.
-Both analyses retained 41 candidate predictors.</p>
+<h2 id="3.-Results">3. Results<a class="anchor-link" href="#3.-Results">¶</a></h2><h3 id="3.1-Data-Characteristics-and-Missingness">3.1 Data Characteristics and Missingness<a class="anchor-link" href="#3.1-Data-Characteristics-and-Missingness">¶</a></h3><p>The original dataset contained 4,000 patient files and 4,000 unique outcome records. Data quality checks identified no duplicate outcome identifiers, unmatched records, malformed timestamps, or observations outside the 48-hour window. After excluding 60 stays with missing LOS and one additional stay due to a timing issue, 3,939 eligible ICU stays remained, including 554 in-hospital deaths. Among the 3,385 hospital survivors, 1,025 (30.3%) had a hospital LOS greater than 14 days. The composite outcome occurred in 1,579 of the 3,939 eligible stays (40.1%), including 1,025 survivors with prolonged hospitalization and 554 in-hospital deaths. Both analyses retained the same 41 candidate predictors to maintain consistency in model development and facilitate the comparison of predictive performance under different outcome definitions.</p>
 </div>
 </div>
 </div>
@@ -157,10 +148,7 @@ The complete final-cohort missingness table is provided in Appendix A.</p>
 </div>
 <div class="cell border-box-sizing text_cell rendered" id="cell-id=report-009"><div class="inner_cell">
 <div class="text_cell_render border-box-sizing rendered_html">
-<h3 id="3.2-Primary-Analysis">3.2 Primary Analysis<a class="anchor-link" href="#3.2-Primary-Analysis">¶</a></h3><p>The primary test partition contained 677 stays and 205 prolonged-LOS events.
-The selected ridge model used C = 10. The selected forest used unlimited depth and a minimum leaf size of 15.
-Their mean training-CV AUROCs were 0.7324 and 0.7403, respectively, compared with 0.6050 for the baseline.
-Selected CV results for both outcomes are shown in Table A2.</p>
+<h3 id="3.2-Primary-Analysis">3.2 Primary Analysis<a class="anchor-link" href="#3.2-Primary-Analysis">¶</a></h3><p>To identify the optimal model configurations and compare predictive performance, cross-validation was performed within the training set. The test set for the primary analysis contained 677 ICU stays, including 205 prolonged-LOS events. The selected ridge logistic regression model used C = 10, while the selected random forest model had unlimited tree depth and a minimum leaf size of 15. The mean cross-validation AUROCs were 0.7324 and 0.7403, respectively, compared with 0.6050 for the baseline model. Both models demonstrated better discrimination than the baseline during cross-validation. The selected cross-validation results for both outcome definitions are summarized in Table A2.</p>
 </div>
 </div>
 </div>
@@ -212,9 +200,7 @@ Both expanded models had positive paired AUROC and Brier improvements over basel
 </div>
 <div class="cell border-box-sizing text_cell rendered" id="cell-id=report-015"><div class="inner_cell">
 <div class="text_cell_render border-box-sizing rendered_html">
-<h3 id="3.3-Sensitivity-Analysis">3.3 Sensitivity Analysis<a class="anchor-link" href="#3.3-Sensitivity-Analysis">¶</a></h3><p>The composite test partition contained 788 stays and 316 events.
-The selected ridge model used C = 1. The selected forest used unlimited depth and a minimum leaf size of 5.
-Their mean training-CV AUROCs were 0.7730 and 0.7891, compared with 0.6180 for baseline.</p>
+<h3 id="3.3-Sensitivity-Analysis">3.3 Sensitivity Analysis<a class="anchor-link" href="#3.3-Sensitivity-Analysis">¶</a></h3><p>To evaluate model performance under the alternative outcome definition, the same model selection procedure was applied to the composite outcome. The test set contained 788 eligible ICU stays, including 316 composite events. The selected ridge logistic regression model used C = 1, while the selected random forest model had unlimited tree depth and a minimum leaf size of 5. The mean cross-validation AUROCs were 0.7730 for ridge logistic regression and 0.7891 for random forest, compared with 0.6180 for the baseline model. Both models showed improved discrimination relative to the baseline, with random forest achieving the highest mean cross-validation AUROC.</p>
 </div>
 </div>
 </div>
@@ -427,7 +413,7 @@ The empirical results in this report come from the local project notebooks and s
 <div class="text_cell_render border-box-sizing rendered_html">
 <p><a id="ai-use"></a></p>
 <h2 id="7.-AI-Use-Statement-(AI-use-appendix)">7. AI Use Statement (AI-use appendix)<a class="anchor-link" href="#7.-AI-Use-Statement-(AI-use-appendix)">¶</a></h2><p><strong>How AI Was Used</strong></p>
-<p>I used ChatGPT and OpenAI Codex to assist with this project. Codex helped me set up the programming environment, write Python code, and debug errors. ChatGPT helped me understand the assignment requirements, plan the analysis workflow, and clarify statistical concepts and some translation works. AI was also used to help resolve Pixi environment issues and set up GitHub. For the final report, Codex helped organize the existing results, prepare figures and tables, and create the Jupyter Notebook.</p>
+<p>I used ChatGPT and OpenAI Codex to assist with this project. Codex helped me set up the programming environment, write Python code, and debug errors. ChatGPT helped me understand the assignment requirements, plan the analysis workflow, and clarify statistical concepts and some translation works. AI was also used to help resolve Pixi environment issues and set up GitHub. For the final report, Codex helped organize the existing results, prepare figures and tables, and create the Jupyter Notebook. Codex also helped structure the notebook by incorporating my written drafts, relevant figures for the results section, and references into the appropriate sections.</p>
 <p><strong>Pluses of Using AI</strong></p>
 <p>I found AI very convenient. It helped reduce the stress of coding, and I could get quick answers when I had questions or did not understand something.</p>
 <p><strong>Minuses of Using AI</strong></p>
